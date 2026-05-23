@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ebook Market
 
-## Getting Started
+Full-stack ecommerce experience for selling ebooks and future digital products.
 
-First, run the development server:
+## Requirements
+- Node.js 18+
+- PostgreSQL or MySQL database
+- Stripe account (test keys for development)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Setup
+1. Copy the environment file:
+	- `copy .env.example .env`
+2. Fill in values for database, NextAuth, Stripe, and email.
+3. Install dependencies:
+	- `npm install`
+4. Run Prisma migrations:
+	- `npx prisma migrate dev --name init`
+5. Start the dev server:
+	- `npm run dev`
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Admin access
+- Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
+- Visit `/admin` and sign in. The first successful login seeds the admin user.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## User authentication
+- User sign in lives at `/auth`.
+- For Google OAuth, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+- For email/password sign-up, users choose a username, email, and password.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Stripe webhook testing
+Use the Stripe CLI to forward events:
+- `stripe listen --forward-to localhost:3000/api/webhooks/stripe`
+- Copy the displayed webhook secret into `STRIPE_WEBHOOK_SECRET`.
 
-## Learn More
+## File storage
+- Cover images are saved to `public/covers` for easy CDN delivery.
+- Ebook files are saved to `uploads/ebooks` and served through the secure download API.
 
-To learn more about Next.js, take a look at the following resources:
+## Switching database providers
+- Edit `provider` in `prisma/schema.prisma` to `mysql` if needed.
+- Update `DATABASE_URL` to match your database driver.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Going live
+- Replace Stripe test keys with live keys.
+- Update `NEXTAUTH_URL` to your production domain.
+- Use a production SMTP provider for `EMAIL_*` values.
+- Confirm refund policy text in the Stripe Checkout settings.

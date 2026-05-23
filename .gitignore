@@ -23,6 +23,8 @@
 # misc
 .DS_Store
 *.pem
+/uploads/
+/public/covers/
 
 # debug
 npm-debug.log*

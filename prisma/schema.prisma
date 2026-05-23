@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  username     String?  @unique
+  name         String?
+  image        String?
+  passwordHash String?
+  role         String   @default("user")
+  stripeAccountId      String?  @unique
+  stripeChargesEnabled Boolean  @default(false)
+  stripeDetailsSubmitted Boolean @default(false)
+  products             Product[]
+  createdAt    DateTime @default(now())
+}
+
+model Product {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  author          String
+  price           Decimal  @db.Decimal(10, 2)
+  description     String
+  authorBio       String?
+  highlights      Json?
+  details         Json?
+  toc             Json?
+  faqs            Json?
+  reviews         Json?
+  coverImageUrl   String
+  fileUrl         String
+  createdAt       DateTime @default(now())
+  stripePriceId   String?
+  stripeProductId String?
+  ownerId         String
+  owner           User     @relation(fields: [ownerId], references: [id])
+  orders          Order[]
+
+  @@index([createdAt])
+}
+
+enum OrderStatus {
+  pending
+  paid
+  refunded
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  customerEmail   String
+  amount          Decimal     @db.Decimal(10, 2)
+  stripeSessionId String?     @unique
+  stripeAccountId String?
+  status          OrderStatus @default(pending)
+  downloadToken   String?
+  tokenExpiresAt  DateTime?
+  productId       String
+  product         Product     @relation(fields: [productId], references: [id])
+  createdAt       DateTime    @default(now())
+
+  @@index([customerEmail])
+  @@index([productId])
+  @@index([createdAt])
+}
